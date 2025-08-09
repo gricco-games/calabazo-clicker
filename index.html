@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Calabazo Clicker v2.1</title>
+<style>
+  :root{
+    --bg:#07150e;
+    --panel:#0e2217;
+    --accent:#2dd772;
+    --text:#e6f6ea;
+    --muted:#8fb9a3;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;color:var(--text);
+    background: radial-gradient(1200px 800px at 70% -10%, #0f2f1a 0%, #0b1d14 40%, #07150e 100%);
+    display:flex;flex-direction:column}
+  header{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;background:rgba(14,34,23,0.6);
+    position:sticky;top:0;backdrop-filter: blur(6px);border-bottom:1px solid rgba(45,215,114,0.15)}
+  h1{margin:0;font-size:18px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:#0f2317;border:1px solid rgba(45,215,114,0.25);font-size:13px}
+  button{appearance:none;border:1px solid rgba(45,215,114,0.35);background:#143924;color:var(--text);padding:10px 12px;border-radius:12px;font-weight:700;letter-spacing:0.3px;cursor:pointer}
+  button:disabled{opacity:0.5;cursor:not-allowed}
+  #container{flex:1;display:grid;grid-template-columns:1fr;gap:12px;padding:12px}
+  @media(min-width:940px){#container{grid-template-columns: 1.2fr 1fr}}
+  .card{background:rgba(14,34,23,0.85);border:1px solid rgba(45,215,114,0.2);border-radius:16px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,0.25)}
+  .stats{display:grid;grid-template-columns: repeat(2,1fr);gap:10px}
+  @media(min-width:560px){.stats{grid-template-columns: repeat(4,1fr)}}
+  .stat{background:#0f2317;border:1px solid rgba(45,215,114,0.15);padding:10px 12px;border-radius:12px}
+  .label{font-size:12px;color:var(--muted)}
+  .value{font-size:20px;margin-top:4px;font-weight:800}
+  .big-button{width:100%;aspect-ratio:1/1;max-height:52vh;border-radius:28px;border:2px solid rgba(45,215,114,0.45);
+    background: radial-gradient(120px 120px at 70% 20%, rgba(255,255,255,0.15), transparent 60%), linear-gradient(180deg, #1a4d31, #0f2f1f);
+    color:#fff;font-size: clamp(22px, 5vw, 36px);font-weight:900;letter-spacing:0.5px;display:flex;align-items:center;justify-content:center;text-align:center;
+    box-shadow: inset 0 8px 30px rgba(0,0,0,0.35), 0 12px 30px rgba(0,0,0,0.35);user-select:none;touch-action:manipulation}
+  .big-button:active{transform: translateY(1px);}
+  .tiny{font-size:12px;color:var(--muted)}
+  .shop-item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:12px;border-radius:12px;background:#0f2317;border:1px solid rgba(45,215,114,0.2);margin-bottom:10px}
+  .shop-item h3{margin:0 0 6px 0;font-size:16px}
+  .shop-item p{margin:0;font-size:12px;color:var(--muted)}
+  .price{font-weight:800}
+  .sell-wrap{display:flex;gap:10px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .bar{height:12px;background:#0e2117;border:1px solid rgba(45,215,114,0.2);border-radius:999px;overflow:hidden}
+  .bar>span{display:block;height:100%;background:linear-gradient(90deg, #25c365, #53f0a0)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10281a;border:1px solid rgba(45,215,114,0.3);padding:10px 14px;border-radius:12px;box-shadow:0 8px 25px rgba(0,0,0,0.35);font-weight:700;display:none;z-index:20}
+  .confetti{position:fixed;inset:0;pointer-events:none}
+  /* Start overlay */
+  #startOverlay{position:fixed;inset:0;background:rgba(7,21,14,0.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:50;text-align:center;padding:20px}
+  #startOverlay h2{margin:0}
+  #startOverlay .hint{color:#a6e3bf;font-size:14px;max-width:520px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌱 Calabazo Clicker <span class="tiny">v2.1</span></h1>
+  <div class="row">
+    <div class="pill">💾 <span id="saveStatus">Saved</span></div>
+    <div class="pill">🔊 <label><input type="checkbox" id="soundToggle"> Sound</label></div>
+    <button id="prestigeBtn" title="Reset for multiplier" disabled>Prestige: Farm Empire</button>
+    <button id="resetBtn" title="Start over">Reset</button>
+  </div>
+</header>
+
+<div id="container">
+  <div class="card">
+    <div class="stats">
+      <div class="stat"><div class="label">Calabazos</div><div id="calabazos" class="value">0</div></div>
+      <div class="stat"><div class="label">Memhs</div><div id="memhs" class="value">0</div></div>
+      <div class="stat"><div class="label">Per Tap</div><div id="perTap" class="value">1</div></div>
+      <div class="stat"><div class="label">Auto/sec</div><div id="perSec" class="value">0</div></div>
+    </div>
+
+    <div style="margin:12px 0"></div>
+
+    <div id="tapArea" class="big-button" role="button" aria-label="Tap to grow" tabindex="0">
+      TAP TO GROW<br>CALABAZOS 🥬
+    </div>
+
+    <div class="sell-wrap">
+      <button id="sellBtn">Sell 10 Calabazos → 10 Memhs</button>
+      <span class="tiny">Tip: If nothing responds, you might be in "Preview". Open in Safari.</span>
+    </div>
+
+    <div style="margin-top:12px">
+      <div class="row" style="justify-content:space-between">
+        <div class="tiny">Progress to first Dumbozo Farmer</div>
+        <div class="tiny"><span id="dumbozoNeed">Need: 0 Memhs</span></div>
+      </div>
+      <div class="bar" aria-label="Progress to Dumbozo">
+        <span id="dumbozoBar" style="width:0%"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">🛒 Upgrades & Farmers</h2>
+    <div id="shop"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<!-- Start Overlay -->
+<div id="startOverlay">
+  <h2>Tap "Start" to begin</h2>
+  <div class="hint">Si ves esta pantalla pero nada responde, es porque iOS abrió el archivo en <b>Vista previa</b>. Pulsa <b>Compartir ▸ Abrir en Safari</b> y vuelve a tocar Start.</div>
+  <button id="startBtn">Start</button>
+</div>
+
+<script>
+(function(){
+  const $ = sel => document.querySelector(sel);
+  const el = {
+    calabazos: $('#calabazos'),
+    memhs: $('#memhs'),
+    perTap: $('#perTap'),
+    perSec: $('#perSec'),
+    tapArea: $('#tapArea'),
+    sellBtn: $('#sellBtn'),
+    shop: $('#shop'),
+    saveStatus: $('#saveStatus'),
+    toast: $('#toast'),
+    resetBtn: $('#resetBtn'),
+    confetti: $('#confetti'),
+    prestigeBtn: $('#prestigeBtn'),
+    dumbozoBar: $('#dumbozoBar'),
+    dumbozoNeed: $('#dumbozoNeed'),
+    soundToggle: $('#soundToggle'),
+    startOverlay: $('#startOverlay'),
+    startBtn: $('#startBtn')
+  };
+
+  // Audio (safe init after user gesture)
+  const audio = (function(){
+    let ctx=null;
+    function ensure(){
+      if(!ctx){
+        try{ ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(_){}
+      }
+    }
+    function click(){
+      if(!ctx) return;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='square'; o.frequency.value=520; g.gain.value=0.08;
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime+0.05);
+    }
+    function resume(){ if(ctx && ctx.state==='suspended'){ ctx.resume(); } }
+    return {ensure, click, resume};
+  })();
+
+  const defaultState = {
+    calabazos: 0, memhs: 0, perTap: 1, perSec: 0,
+    items: {fingerFertilizer:0,autoPlanter:0,megaGrowLight:0,masterGrower:0,dumbozoFarmer:0},
+    unlockedDumbozo:false, prestigeLevel:0, prestigeMult:1,
+    lastSeen: Date.now(), soundOn:false, version: 21
+  };
+  let state = load() || {...defaultState};
+
+  // Input helpers
+  function addAllPressEvents(node, onStart, onEnd){
+    let hold=null;
+    function start(e){ e.preventDefault(); onStart(); hold=setInterval(onStart,60); }
+    function end(){ clearInterval(hold); hold=null; }
+    node.addEventListener('pointerdown', start);
+    node.addEventListener('pointerup', end);
+    node.addEventListener('pointercancel', end);
+    node.addEventListener('pointerleave', end);
+    node.addEventListener('touchstart', (e)=>{ e.preventDefault(); start(e); }, {passive:false});
+    node.addEventListener('touchend', end);
+    node.addEventListener('mousedown', start);
+    node.addEventListener('mouseup', end);
+    node.addEventListener('click', (e)=>{ e.preventDefault(); onStart(); }); // fallback single click
+    return {start,end};
+  }
+
+  // Shop
+  const catalog = [
+    { key:'fingerFertilizer', name:'Finger Fertilizer', desc:'+1 per tap', baseCost: 25, type:'tap', effect: 1, icon:'🖐️' },
+    { key:'autoPlanter', name:'Auto Planter', desc:'+0.6 calabazos/sec', baseCost: 75, type:'auto', effect: 0.6, icon:'🤖' },
+    { key:'megaGrowLight', name:'Mega-Grow Light', desc:'+2 calabazos/sec', baseCost: 420, type:'auto', effect: 2, icon:'💡' },
+    { key:'masterGrower', name:'Calabazoland Master Grower', desc:'+6 calabazos/sec', baseCost: 1600, type:'auto', effect: 6, icon:'🧑‍🌾' },
+    { key:'dumbozoFarmer', name:'DUMBOZO FARMER', desc:'+50 calabazos/sec', baseCost: 10000, type:'auto', effect: 50, icon:'🐢🧠' }
+  ];
+
+  function format(n){
+    if (n >= 1e15) return (n/1e15).toFixed(2)+'Q';
+    if (n >= 1e12) return (n/1e12).toFixed(2)+'T';
+    if (n >= 1e9) return (n/1e9).toFixed(2)+'B';
+    if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+    if (n >= 1e3) return (n/1e3).toFixed(2)+'K';
+    return Math.floor(n).toString();
+  }
+  function showToast(msg){
+    el.toast.textContent = msg;
+    el.toast.style.display = 'block';
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(()=> el.toast.style.display='none', 1600);
+  }
+  function save(){
+    try{
+      state.lastSeen = Date.now();
+      localStorage.setItem('calabazo_clicker_save_v21', JSON.stringify(state));
+      el.saveStatus.textContent='Saved';
+      clearTimeout(save._t); save._t=setTimeout(()=>el.saveStatus.textContent='Auto-saving…', 2500);
+    }catch(_){}
+  }
+  function load(){
+    try{
+      const v21 = localStorage.getItem('calabazo_clicker_save_v21'); if(v21) return JSON.parse(v21);
+      const v2 = localStorage.getItem('calabazo_clicker_save_v2');
+      if(v2){ const s=JSON.parse(v2); s.version=21; localStorage.setItem('calabazo_clicker_save_v21', JSON.stringify(s)); return s; }
+      const v1 = localStorage.getItem('calabazo_clicker_save');
+      if(v1){ const s=JSON.parse(v1); s.version=21; localStorage.setItem('calabazo_clicker_save_v21', JSON.stringify(s)); return s; }
+      return null;
+    }catch(_){ return null; }
+  }
+
+  function recalcRates(){
+    let perTap = (1 + state.items.fingerFertilizer) * state.prestigeMult;
+    let perSec = (state.items.autoPlanter*0.6 + state.items.megaGrowLight*2 + state.items.masterGrower*6 + state.items.dumbozoFarmer*50) * state.prestigeMult;
+    state.perTap = perTap; state.perSec = perSec;
+  }
+
+  function renderShop(){
+    el.shop.innerHTML='';
+    catalog.forEach(item=>{
+      const owned = state.items[item.key]||0;
+      const cost = Math.floor(item.baseCost * Math.pow(1.22, owned));
+      const div = document.createElement('div');
+      div.className='shop-item';
+      div.innerHTML = `
+        <div><h3>${item.icon} ${item.name} <span class="tiny">owned: ${owned}</span></h3><p>${item.desc}</p></div>
+        <div style="display:flex;flex-direction:column;gap:8px;align-items:end">
+          <div class="price">💰 ${format(cost)} Memhs</div>
+          <button data-key="${item.key}" ${state.memhs<cost?'disabled':''}>Buy</button>
+        </div>`;
+      el.shop.appendChild(div);
+    });
+  }
+
+  function renderStats(){
+    el.calabazos.textContent = format(state.calabazos);
+    el.memhs.textContent = format(state.memhs);
+    el.perTap.textContent = format(state.perTap);
+    el.perSec.textContent = format(state.perSec);
+    const target = 10000;
+    const pct = Math.max(0, Math.min(100, (state.memhs/target)*100));
+    el.dumbozoBar.style.width = pct + '%';
+    el.dumbozoNeed.textContent = `Need: ${Math.max(0, target - Math.floor(state.memhs))} Memhs`;
+    el.sellBtn.disabled = state.calabazos < 10;
+  }
+
+  function renderAll(){ recalcRates(); renderStats(); renderShop(); }
+
+  function earnTap(){ state.calabazos += state.perTap; }
+  function earnAuto(dt){ state.calabazos += state.perSec * dt; }
+  function sell(){ if(state.calabazos>=10){ state.calabazos-=10; state.memhs+=10; showToast('+10 Memhs'); } }
+
+  function applyOffline(){
+    const now=Date.now(), elapsed=Math.max(0,(now-(state.lastSeen||now))/1000);
+    recalcRates();
+    const dt = Math.min(elapsed, 3600*12);
+    const earned = state.perSec * dt;
+    if(earned>0){ state.calabazos += earned; showToast(`⏳ Offline harvest: +${format(earned)} calabazos`); }
+  }
+
+  // Controls
+  function initControls(){
+    // tap area
+    addAllPressEvents(el.tapArea, ()=>{ earnTap(); renderStats(); if(state.soundOn){ audio.resume(); audio.click(); } if(navigator.vibrate) navigator.vibrate(6); }, ()=>{});
+    // buttons
+    el.sellBtn.addEventListener('click', ()=>{ sell(); renderStats(); save(); });
+    el.resetBtn.addEventListener('click', ()=>{ if(confirm('Reset your farm and start over?')){ state = {...defaultState, soundOn: state.soundOn}; save(); renderAll(); showToast('Progress reset.'); }});
+    el.shop.addEventListener('click', (e)=>{
+      const btn=e.target.closest('button[data-key]'); if(!btn) return;
+      const key=btn.getAttribute('data-key'); const item=catalog.find(i=>i.key===key);
+      const owned = state.items[key]||0;
+      const cost = Math.floor(item.baseCost*Math.pow(1.22, owned));
+      if(state.memhs>=cost){
+        state.memhs-=cost; state.items[key]=owned+1; renderAll(); save();
+        if(key==='dumbozoFarmer'){ showToast('🎉 Dumbozo Farmers joined your empire!'); }
+      }else{ showToast('Not enough Memhs.'); }
+    });
+  }
+
+  // Start overlay action
+  el.startBtn.addEventListener('click', ()=>{
+    el.startOverlay.style.display='none';
+    audio.ensure();
+    applyOffline(); renderAll(); loop(performance.now());
+  });
+
+  // sound toggle
+  el.soundToggle.checked = !!state.soundOn;
+  el.soundToggle.addEventListener('change', ()=>{ state.soundOn = el.soundToggle.checked; save(); });
+
+  // Game loop
+  let last = performance.now();
+  function loop(now){
+    const dt = Math.min(0.25, (now-last)/1000); last = now;
+    earnAuto(dt);
+    if(Math.random()<0.02) save();
+    renderStats();
+    requestAnimationFrame(loop);
+  }
+
+  // init
+  initControls();
+  // Show overlay until user taps Start (fixes iOS preview & audio gesture)
+  el.startOverlay.style.display='flex';
+  // Render static frame so UI is visible even before start
+  renderAll();
+})();
+</script>
+</body>
+</html>
